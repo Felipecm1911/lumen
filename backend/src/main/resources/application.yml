@@ -1,0 +1,31 @@
+spring:
+  application.name: lumen
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5434}/${POSTGRES_DB:lumen}
+    username: ${POSTGRES_USER:lumen}
+    password: ${POSTGRES_PASSWORD}
+    # cada pedido toca o banco ao menos 2 vezes (sessão + dados); 10 conexões saturavam com 200 alunos simultâneos (load/quiz.js)
+    hikari.maximum-pool-size: ${DB_POOL_SIZE:20}
+  # tire classpath:db/demo (FLYWAY_LOCATIONS=classpath:db/migration) para subir sem dados demonstrativos
+  flyway.locations: ${FLYWAY_LOCATIONS:classpath:db/migration,classpath:db/demo}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  session:
+    jdbc.initialize-schema: never
+    timeout: 8h
+  jackson.time-zone: America/Sao_Paulo
+server:
+  port: ${SERVER_PORT:8082}
+  # atrás do nginx: o IP real (usado no limite de login) vem do X-Forwarded-For de proxies internos
+  forward-headers-strategy: native
+  servlet.session.cookie:
+    http-only: true
+    same-site: lax
+    secure: ${APP_COOKIE_SECURE:false}
+management.endpoints.web.exposure.include: health
+spring.data.web.pageable.max-page-size: 100
+springdoc:
+  swagger-ui.path: /swagger-ui.html
+app:
+  zone: America/Sao_Paulo

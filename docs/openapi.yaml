@@ -1,0 +1,1835 @@
+openapi: 3.1.0
+info:
+  title: Lumen API
+  description: Plataforma de estudos gamificada. Autenticação por cookie de sessão
+    + header X-XSRF-TOKEN.
+  version: "1.0"
+servers:
+- url: http://localhost:8082
+  description: Generated server url
+paths:
+  /api/subjects/{id}:
+    get:
+      tags:
+      - content-controller
+      operationId: subject
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SubjectDetail"
+    put:
+      tags:
+      - content-controller
+      operationId: updateSubject
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubjectRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SubjectDetail"
+    delete:
+      tags:
+      - content-controller
+      operationId: deleteSubject
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+  /api/questions/{id}:
+    put:
+      tags:
+      - content-controller
+      operationId: updateQuestion
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuestionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/QuestionView"
+    delete:
+      tags:
+      - content-controller
+      operationId: archiveQuestion
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+  /api/modules/{id}:
+    put:
+      tags:
+      - content-controller
+      operationId: updateModule
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModuleRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ModuleView"
+    delete:
+      tags:
+      - content-controller
+      operationId: deleteModule
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+  /api/lessons/{id}:
+    get:
+      tags:
+      - content-controller
+      operationId: lesson
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LessonDetail"
+    put:
+      tags:
+      - content-controller
+      operationId: updateLesson
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LessonRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LessonDetail"
+    delete:
+      tags:
+      - content-controller
+      operationId: deleteLesson
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+  /api/subjects:
+    get:
+      tags:
+      - content-controller
+      operationId: subjects
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SubjectSummary"
+    post:
+      tags:
+      - content-controller
+      operationId: createSubject
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubjectRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SubjectDetail"
+  /api/subjects/{id}/modules:
+    post:
+      tags:
+      - content-controller
+      operationId: createModule
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModuleRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ModuleView"
+  /api/review/attempts:
+    post:
+      tags:
+      - quiz-controller
+      operationId: startReview
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AttemptView"
+  /api/modules/{id}/lessons:
+    post:
+      tags:
+      - content-controller
+      operationId: createLesson
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LessonRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LessonDetail"
+  /api/lessons/{lessonId}/attempts:
+    post:
+      tags:
+      - quiz-controller
+      operationId: start
+      parameters:
+      - name: lessonId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AttemptView"
+  /api/lessons/{id}/questions:
+    get:
+      tags:
+      - content-controller
+      operationId: questions
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/QuestionView"
+    post:
+      tags:
+      - content-controller
+      operationId: createQuestion
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuestionRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/QuestionView"
+  /api/lessons/{id}/questions/suggestions:
+    post:
+      tags:
+      - content-controller
+      operationId: suggestQuestions
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: count
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 5
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/QuestionRequest"
+  /api/classes:
+    get:
+      tags:
+      - class-controller
+      operationId: list
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClassView"
+    post:
+      tags:
+      - class-controller
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ClassView"
+  /api/classes/{id}/assignments:
+    get:
+      tags:
+      - class-controller
+      operationId: assignments
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClassAssignment"
+    post:
+      tags:
+      - class-controller
+      operationId: assign
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ClassAssignment"
+  /api/classes/join:
+    post:
+      tags:
+      - class-controller
+      operationId: join
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ClassView"
+  /api/auth/signup:
+    post:
+      tags:
+      - auth-controller
+      operationId: signup
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignupRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MeResponse"
+  /api/auth/login:
+    post:
+      tags:
+      - auth-controller
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MeResponse"
+  /api/attempts/{id}/submit:
+    post:
+      tags:
+      - quiz-controller
+      operationId: submit
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Result"
+  /api/me/preferences:
+    get:
+      tags:
+      - user-controller
+      operationId: preferences
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PreferencesResponse"
+    patch:
+      tags:
+      - user-controller
+      operationId: updatePreferences
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PreferencesRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PreferencesResponse"
+  /api/admin/users/{id}:
+    patch:
+      tags:
+      - user-controller
+      operationId: update
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+  /api/ranking:
+    get:
+      tags:
+      - gamification-controller
+      operationId: ranking
+      parameters:
+      - name: period
+        in: query
+        required: false
+        schema:
+          type: string
+          default: week
+      - name: classId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Ranking"
+  /api/me/progress:
+    get:
+      tags:
+      - gamification-controller
+      operationId: progress
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProgressResponse"
+  /api/features:
+    get:
+      tags:
+      - content-controller
+      operationId: features
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: boolean
+  /api/dashboard/subjects/{id}:
+    get:
+      tags:
+      - analytics-controller
+      operationId: subject_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: classId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SubjectDashboard"
+  /api/dashboard/subjects/{id}/export.csv:
+    get:
+      tags:
+      - analytics-controller
+      operationId: export
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: classId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            text/csv;charset=UTF-8:
+              schema:
+                type: string
+  /api/dashboard/student:
+    get:
+      tags:
+      - analytics-controller
+      operationId: student
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/StudentDashboard"
+  /api/classes/{id}/members:
+    get:
+      tags:
+      - class-controller
+      operationId: members
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Member"
+  /api/classes/assignments/mine:
+    get:
+      tags:
+      - class-controller
+      operationId: myAssignments
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MyAssignment"
+  /api/auth/me:
+    get:
+      tags:
+      - auth-controller
+      operationId: me
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MeResponse"
+  /api/auth/csrf:
+    get:
+      tags:
+      - auth-controller
+      operationId: csrf
+      parameters:
+      - name: token
+        in: query
+        required: true
+        schema:
+          $ref: "#/components/schemas/CsrfToken"
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CsrfResponse"
+  /api/attempts:
+    get:
+      tags:
+      - quiz-controller
+      operationId: history
+      parameters:
+      - name: lessonId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HistoryItem"
+  /api/attempts/{id}:
+    get:
+      tags:
+      - quiz-controller
+      operationId: review
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Review"
+  /api/admin/users:
+    get:
+      tags:
+      - user-controller
+      operationId: list_1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserResponse"
+  /api/admin/audit:
+    get:
+      tags:
+      - user-controller
+      operationId: audit
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditEntry"
+  /api/classes/{id}:
+    delete:
+      tags:
+      - class-controller
+      operationId: delete
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+  /api/classes/{id}/members/{studentId}:
+    delete:
+      tags:
+      - class-controller
+      operationId: removeMember
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+  /api/classes/assignments/{assignmentId}:
+    delete:
+      tags:
+      - class-controller
+      operationId: unassign
+      parameters:
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+components:
+  schemas:
+    SubjectRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          minLength: 0
+        description:
+          type: string
+          maxLength: 500
+          minLength: 0
+        color:
+          type: string
+          pattern: "^#[0-9a-fA-F]{6}$"
+        published:
+          type: boolean
+      required:
+      - color
+      - name
+    LessonSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        position:
+          type: integer
+          format: int32
+        questionCount:
+          type: integer
+          format: int32
+        bestPercent:
+          type: integer
+          format: int32
+    ModuleView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        position:
+          type: integer
+          format: int32
+        lessons:
+          type: array
+          items:
+            $ref: "#/components/schemas/LessonSummary"
+    SubjectDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        color:
+          type: string
+        published:
+          type: boolean
+        canEdit:
+          type: boolean
+        modules:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModuleView"
+    OptionRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          maxLength: 500
+          minLength: 0
+        correct:
+          type: boolean
+      required:
+      - text
+    QuestionRequest:
+      type: object
+      properties:
+        statement:
+          type: string
+          maxLength: 1000
+          minLength: 0
+        difficulty:
+          type: string
+          enum:
+          - EASY
+          - MEDIUM
+          - HARD
+        explanation:
+          type: string
+          maxLength: 1000
+          minLength: 0
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/OptionRequest"
+          maxItems: 6
+          minItems: 2
+      required:
+      - difficulty
+      - options
+      - statement
+    OptionView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+        correct:
+          type: boolean
+    QuestionView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        statement:
+          type: string
+        difficulty:
+          type: string
+          enum:
+          - EASY
+          - MEDIUM
+          - HARD
+        explanation:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/OptionView"
+    ModuleRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 160
+          minLength: 0
+        position:
+          type: integer
+          format: int32
+          maximum: 10000
+          minimum: 0
+      required:
+      - title
+    LessonRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 160
+          minLength: 0
+        content:
+          type: string
+          maxLength: 50000
+          minLength: 0
+        position:
+          type: integer
+          format: int32
+          maximum: 10000
+          minimum: 0
+      required:
+      - title
+    LessonDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        moduleId:
+          type: string
+          format: uuid
+        subjectId:
+          type: string
+          format: uuid
+        subjectName:
+          type: string
+        subjectColor:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+        position:
+          type: integer
+          format: int32
+        questionCount:
+          type: integer
+          format: int32
+        bestPercent:
+          type: integer
+          format: int32
+        canEdit:
+          type: boolean
+    AttemptView:
+      type: object
+      properties:
+        attemptId:
+          type: string
+          format: uuid
+        lessonId:
+          type: string
+          format: uuid
+        lessonTitle:
+          type: string
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicQuestion"
+    PublicOption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+    PublicQuestion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        statement:
+          type: string
+        difficulty:
+          type: string
+          enum:
+          - EASY
+          - MEDIUM
+          - HARD
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicOption"
+    CreateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          minLength: 0
+      required:
+      - name
+    ClassView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        teacherName:
+          type: string
+        code:
+          type: string
+        members:
+          type: integer
+          format: int64
+        canManage:
+          type: boolean
+    AssignRequest:
+      type: object
+      properties:
+        lessonId:
+          type: string
+          format: uuid
+        dueOn:
+          type: string
+          format: date
+      required:
+      - dueOn
+      - lessonId
+    ClassAssignment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        lessonId:
+          type: string
+          format: uuid
+        lessonTitle:
+          type: string
+        dueOn:
+          type: string
+          format: date
+        done:
+          type: integer
+          format: int64
+        members:
+          type: integer
+          format: int64
+        pending:
+          type: array
+          items:
+            type: string
+    JoinRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 20
+          minLength: 0
+      required:
+      - code
+    SignupRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          minLength: 0
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          minLength: 0
+        password:
+          type: string
+          maxLength: 72
+          minLength: 8
+      required:
+      - email
+      - name
+      - password
+    MeResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum:
+          - STUDENT
+          - TEACHER
+          - ADMIN
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          maxLength: 72
+          minLength: 0
+      required:
+      - email
+      - password
+    SubmitRequest:
+      type: object
+      properties:
+        answers:
+          type: object
+          additionalProperties:
+            type: string
+            format: uuid
+      required:
+      - answers
+    AchievementGain:
+      type: object
+      properties:
+        code:
+          type: string
+        title:
+          type: string
+        icon:
+          type: string
+        xp:
+          type: integer
+          format: int32
+    Feedback:
+      type: object
+      properties:
+        questionId:
+          type: string
+          format: uuid
+        statement:
+          type: string
+        difficulty:
+          type: string
+          enum:
+          - EASY
+          - MEDIUM
+          - HARD
+        chosenOptionId:
+          type: string
+          format: uuid
+        chosenText:
+          type: string
+        correctOptionId:
+          type: string
+          format: uuid
+        correct:
+          type: boolean
+        explanation:
+          type: string
+        xp:
+          type: integer
+          format: int32
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicOption"
+    Result:
+      type: object
+      properties:
+        attemptId:
+          type: string
+          format: uuid
+        lessonId:
+          type: string
+          format: uuid
+        lessonTitle:
+          type: string
+        correct:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int32
+        percent:
+          type: integer
+          format: int32
+        passed:
+          type: boolean
+        xpQuestions:
+          type: integer
+          format: int32
+        xpPerfectBonus:
+          type: integer
+          format: int32
+        xpRewards:
+          type: integer
+          format: int32
+        levelBefore:
+          type: integer
+          format: int32
+        levelAfter:
+          type: integer
+          format: int32
+        totalXp:
+          type: integer
+          format: int64
+        achievements:
+          type: array
+          items:
+            $ref: "#/components/schemas/AchievementGain"
+        challengeCompleted:
+          type: boolean
+        feedback:
+          type: array
+          items:
+            $ref: "#/components/schemas/Feedback"
+    PreferencesRequest:
+      type: object
+      properties:
+        rankingVisibility:
+          type: string
+          enum:
+          - PUBLIC
+          - ANONYMOUS
+          - HIDDEN
+        weeklyGoal:
+          type: integer
+          format: int32
+          maximum: 50
+          minimum: 1
+      required:
+      - rankingVisibility
+      - weeklyGoal
+    PreferencesResponse:
+      type: object
+      properties:
+        rankingVisibility:
+          type: string
+          enum:
+          - PUBLIC
+          - ANONYMOUS
+          - HIDDEN
+        weeklyGoal:
+          type: integer
+          format: int32
+    UpdateUserRequest:
+      type: object
+      properties:
+        role:
+          type: string
+          enum:
+          - STUDENT
+          - TEACHER
+          - ADMIN
+        active:
+          type: boolean
+      required:
+      - active
+      - role
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum:
+          - STUDENT
+          - TEACHER
+          - ADMIN
+        active:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    SubjectSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        color:
+          type: string
+        published:
+          type: boolean
+        canEdit:
+          type: boolean
+        lessonCount:
+          type: integer
+          format: int32
+        completedLessons:
+          type: integer
+          format: int32
+    Entry:
+      type: object
+      properties:
+        position:
+          type: integer
+          format: int32
+        name:
+          type: string
+        xp:
+          type: integer
+          format: int64
+        level:
+          type: integer
+          format: int32
+        me:
+          type: boolean
+        hidden:
+          type: boolean
+    Ranking:
+      type: object
+      properties:
+        period:
+          type: string
+        top:
+          type: array
+          items:
+            $ref: "#/components/schemas/Entry"
+        me:
+          $ref: "#/components/schemas/Entry"
+    AchievementView:
+      type: object
+      properties:
+        code:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+        rewardXp:
+          type: integer
+          format: int32
+        unlockedAt:
+          type: string
+          format: date-time
+    ChallengeView:
+      type: object
+      properties:
+        key:
+          type: string
+        title:
+          type: string
+        target:
+          type: integer
+          format: int32
+        progress:
+          type: integer
+          format: int32
+        completed:
+          type: boolean
+        rewardXp:
+          type: integer
+          format: int32
+    ProgressResponse:
+      type: object
+      properties:
+        xp:
+          type: integer
+          format: int64
+        level:
+          type: integer
+          format: int32
+        levelStartXp:
+          type: integer
+          format: int64
+        nextLevelXp:
+          type: integer
+          format: int64
+        streak:
+          type: integer
+          format: int32
+        streakShields:
+          type: integer
+          format: int32
+        weekXp:
+          type: integer
+          format: int64
+        weeklyGoal:
+          type: integer
+          format: int32
+        quizzesThisWeek:
+          type: integer
+          format: int64
+        challenge:
+          $ref: "#/components/schemas/ChallengeView"
+        achievements:
+          type: array
+          items:
+            $ref: "#/components/schemas/AchievementView"
+    HardQuestion:
+      type: object
+      properties:
+        questionId:
+          type: string
+          format: uuid
+        statement:
+          type: string
+        lessonTitle:
+          type: string
+        answers:
+          type: integer
+          format: int64
+        errorRate:
+          type: integer
+          format: int32
+    LessonStats:
+      type: object
+      properties:
+        lessonId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        attempts:
+          type: integer
+          format: int64
+        accuracy:
+          type: integer
+          format: int32
+    SubjectDashboard:
+      type: object
+      properties:
+        subjectId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        activeStudents:
+          type: integer
+          format: int64
+        attempts:
+          type: integer
+          format: int64
+        accuracy:
+          type: integer
+          format: int32
+        lessons:
+          type: array
+          items:
+            $ref: "#/components/schemas/LessonStats"
+        hardest:
+          type: array
+          items:
+            $ref: "#/components/schemas/HardQuestion"
+    DayXp:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        xp:
+          type: integer
+          format: int64
+    LessonToReview:
+      type: object
+      properties:
+        lessonId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        subjectName:
+          type: string
+        subjectColor:
+          type: string
+        bestPercent:
+          type: integer
+          format: int32
+    MissedQuestion:
+      type: object
+      properties:
+        questionId:
+          type: string
+          format: uuid
+        statement:
+          type: string
+        lessonId:
+          type: string
+          format: uuid
+        lessonTitle:
+          type: string
+        misses:
+          type: integer
+          format: int64
+    NextLesson:
+      type: object
+      properties:
+        lessonId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        subjectName:
+          type: string
+        subjectColor:
+          type: string
+    StudentDashboard:
+      type: object
+      properties:
+        xpByDay:
+          type: array
+          items:
+            $ref: "#/components/schemas/DayXp"
+        subjects:
+          type: array
+          items:
+            $ref: "#/components/schemas/SubjectPerformance"
+        toReview:
+          type: array
+          items:
+            $ref: "#/components/schemas/LessonToReview"
+        next:
+          type: array
+          items:
+            $ref: "#/components/schemas/NextLesson"
+        missed:
+          type: array
+          items:
+            $ref: "#/components/schemas/MissedQuestion"
+        reviewDue:
+          type: integer
+          format: int64
+    SubjectPerformance:
+      type: object
+      properties:
+        subjectId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        color:
+          type: string
+        attempts:
+          type: integer
+          format: int64
+        accuracy:
+          type: integer
+          format: int32
+    Member:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+        joinedAt:
+          type: string
+          format: date-time
+    MyAssignment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        lessonId:
+          type: string
+          format: uuid
+        lessonTitle:
+          type: string
+        subjectName:
+          type: string
+        subjectColor:
+          type: string
+        className:
+          type: string
+        dueOn:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+          - DONE
+          - PENDING
+          - LATE
+    CsrfToken:
+      type: object
+      properties:
+        headerName:
+          type: string
+        token:
+          type: string
+        parameterName:
+          type: string
+    CsrfResponse:
+      type: object
+      properties:
+        headerName:
+          type: string
+        token:
+          type: string
+    HistoryItem:
+      type: object
+      properties:
+        attemptId:
+          type: string
+          format: uuid
+        lessonId:
+          type: string
+          format: uuid
+        lessonTitle:
+          type: string
+        subjectName:
+          type: string
+        correct:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int32
+        percent:
+          type: integer
+          format: int32
+        xp:
+          type: integer
+          format: int32
+        submittedAt:
+          type: string
+          format: date-time
+    Review:
+      type: object
+      properties:
+        attemptId:
+          type: string
+          format: uuid
+        lessonId:
+          type: string
+          format: uuid
+        lessonTitle:
+          type: string
+        correct:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int32
+        percent:
+          type: integer
+          format: int32
+        xp:
+          type: integer
+          format: int32
+        submittedAt:
+          type: string
+          format: date-time
+        feedback:
+          type: array
+          items:
+            $ref: "#/components/schemas/Feedback"
+    AuditEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        actorName:
+          type: string
+        action:
+          type: string
+        targetName:
+          type: string
+        details:
+          type: string
+        at:
+          type: string
+          format: date-time

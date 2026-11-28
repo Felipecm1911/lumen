@@ -1,0 +1,154 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tokens: tinta, papel, violeta Lumen e o marca-texto (reservado a XP e progresso). */
+:root {
+  --paper: #f6f7fb;
+  --surface: #ffffff;
+  --sunken: #eceef6;
+  --ink: #1d2a4d;
+  --ink-soft: #55607f;
+  --line: #d9dcea;
+  --lumen: #5b4cf0;
+  --lumen-ink: #ffffff;
+  --lumen-soft: #e9e6ff;
+  --marker: #ffe14d;
+  --marker-ink: #3a3000;
+  --right: #0f9b72;
+  --right-soft: #dcf5ec;
+  --wrong: #d0353a; /* 4,9:1 sobre branco (o anterior, #d93c41, ficava em 4,49) */
+  --wrong-soft: #fde4e4;
+  --chart: #5b4cf0;
+  color-scheme: light;
+}
+
+.dark {
+  --paper: #121729;
+  --surface: #1a2140;
+  --sunken: #232b4e;
+  --ink: #e8ebf7;
+  --ink-soft: #a5acc8;
+  --line: #2f3866;
+  --lumen: #8d82ff;
+  --lumen-ink: #120f33;
+  --lumen-soft: #221d58;
+  --marker: #ffd93d;
+  --marker-ink: #2b2300;
+  --right: #3ccf9e;
+  --right-soft: #123a33;
+  --wrong: #ff7a7e;
+  --wrong-soft: #45202a;
+  --chart: #7b6ff5; /* validado no limite de luminosidade do modo escuro */
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-lumen: var(--lumen);
+  --color-lumen-ink: var(--lumen-ink);
+  --color-lumen-soft: var(--lumen-soft);
+  --color-marker: var(--marker);
+  --color-marker-ink: var(--marker-ink);
+  --color-right: var(--right);
+  --color-right-soft: var(--right-soft);
+  --color-wrong: var(--wrong);
+  --color-wrong-soft: var(--wrong-soft);
+  --color-chart: var(--chart);
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font-sans: 'Atkinson Hyperlegible', system-ui, sans-serif;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 3px solid var(--lumen);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@layer components {
+  /* em components (abaixo dos utilitários): px-3, w-full etc. no JSX sobrescrevem */
+  .btn-primary,
+  .btn-ghost,
+  .btn-danger {
+    /* botões sempre redondos (pílula): decidido uma vez para o app todo; o toque "afunda" o botão */
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 font-bold transition-[color,background-color,transform,filter] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100;
+  }
+  .btn-primary {
+    @apply bg-lumen text-lumen-ink hover:brightness-110;
+  }
+  .btn-ghost {
+    @apply border border-line bg-surface text-ink hover:bg-sunken;
+  }
+  .btn-danger {
+    @apply border border-wrong/40 bg-surface text-wrong hover:bg-wrong-soft;
+  }
+  .field {
+    @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-ink placeholder:text-ink-soft/70 focus:border-lumen focus:outline-none focus:ring-2 focus:ring-lumen/30 aria-[invalid=true]:border-wrong;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-bold text-ink;
+  }
+  .panel {
+    @apply rounded-2xl border border-line bg-surface p-5;
+  }
+}
+
+/* Traço de marca-texto: borda irregular, levemente inclinado, como pintado à mão. */
+.marker-stroke {
+  background: var(--marker);
+  border-radius: 3px 10px 4px 12px / 10px 4px 12px 4px;
+  transform: skewX(-8deg);
+}
+
+/* Conteúdo das aulas */
+.prose-lesson h2 {
+  @apply mt-8 mb-2 text-2xl font-semibold;
+}
+.prose-lesson p {
+  @apply my-3 max-w-[68ch];
+}
+.prose-lesson ul {
+  @apply my-3 max-w-[68ch] list-disc space-y-1 pl-6;
+}
+.prose-lesson strong {
+  background: linear-gradient(transparent 55%, color-mix(in srgb, var(--marker) 70%, transparent) 55%);
+  font-weight: 700;
+}
+.prose-lesson code {
+  @apply rounded bg-sunken px-1.5 py-0.5 text-[0.92em];
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

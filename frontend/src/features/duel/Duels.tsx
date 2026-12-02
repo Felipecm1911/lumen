@@ -36,7 +36,9 @@ export function ChallengeForm({ lessonId }: { lessonId: string }) {
       <h2 className="flex items-center gap-2 font-semibold">
         <Swords className="size-5 text-lumen" aria-hidden /> Desafiar um colega
       </h2>
-      <p className="text-sm text-ink-soft">Os dois fazem este quiz; vence quem acertar mais. A nota do outro só aparece no fim.</p>
+      <p className="text-sm text-ink-soft">
+        Os dois fazem este quiz; vence quem acertar mais. A nota do outro só aparece no fim.
+      </p>
       <div>
         <label htmlFor="duel-opponent" className="label">
           Colega

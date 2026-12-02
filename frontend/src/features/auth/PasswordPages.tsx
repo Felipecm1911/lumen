@@ -38,7 +38,8 @@ export function ForgotPasswordPage() {
           <p className="flex gap-3 rounded-2xl bg-right-soft p-4">
             <MailCheck className="mt-0.5 size-5 shrink-0" aria-hidden />
             <span>
-              Se <strong>{email}</strong> tiver conta no Lumen, enviamos um link para criar uma senha nova. Ele vale por 30 minutos.
+              Se <strong>{email}</strong> tiver conta no Lumen, enviamos um link para criar uma senha nova. Ele vale por 30
+              minutos.
             </span>
           </p>
           <p className="text-ink-soft">Não chegou? Confira o spam ou peça de novo daqui a alguns minutos.</p>

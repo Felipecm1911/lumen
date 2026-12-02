@@ -51,7 +51,14 @@ export type AttemptView = {
   lessonId: string | null
   lessonTitle: string
   /** lacuna (TEXT) vem sem opções; hasHint diz se há dica, sem o texto */
-  questions: { id: string; statement: string; difficulty: Difficulty; options: PublicOption[]; kind: QuestionKind; hasHint: boolean }[]
+  questions: {
+    id: string
+    statement: string
+    difficulty: Difficulty
+    options: PublicOption[]
+    kind: QuestionKind
+    hasHint: boolean
+  }[]
   practice: boolean
 }
 

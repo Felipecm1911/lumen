@@ -66,7 +66,9 @@ export function QuizPage({ review = false }: { review?: boolean }) {
       </Link>
       <h1 className="mb-8 mt-2 text-center text-xl font-semibold text-ink-soft">
         {attempt.data.lessonTitle}
-        {attempt.data.practice && <span className="ml-2 rounded-full bg-sunken px-3 py-1 text-sm text-ink">Treino, não vale XP</span>}
+        {attempt.data.practice && (
+          <span className="ml-2 rounded-full bg-sunken px-3 py-1 text-sm text-ink">Treino, não vale XP</span>
+        )}
       </h1>
       <QuizPlayer attempt={attempt.data} onSubmit={(s) => submit.mutate(s)} submitting={submit.isPending} onHint={hint} />
       {submit.isError && (

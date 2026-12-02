@@ -1,4 +1,16 @@
-import { CircleAlert, Flame, Footprints, LoaderCircle, Medal, Star, Swords, Target, Trophy, Zap, type LucideIcon } from 'lucide-react'
+import {
+  CircleAlert,
+  Flame,
+  Footprints,
+  LoaderCircle,
+  Medal,
+  Star,
+  Swords,
+  Target,
+  Trophy,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { ApiError } from '@/lib/api'
@@ -118,7 +130,12 @@ export function LessonContent({ markdown }: { markdown: string }) {
           const alt = block.parts[0][0]?.text ?? ''
           return (
             <figure key={i} className="my-6">
-              <img src={block.src} alt={alt} loading="lazy" className="max-h-[28rem] w-full rounded-2xl bg-sunken object-contain" />
+              <img
+                src={block.src}
+                alt={alt}
+                loading="lazy"
+                className="max-h-[28rem] w-full rounded-2xl bg-sunken object-contain"
+              />
               {alt && <figcaption className="mt-2 text-sm text-ink-soft">{alt}</figcaption>}
             </figure>
           )

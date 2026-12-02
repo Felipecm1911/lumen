@@ -39,29 +39,33 @@ export function FeedbackList({ items }: { items: Feedback[] }) {
                 </p>
               </div>
             ) : (
-            <ul className="mt-3 space-y-1.5">
-              {f.options.map((o) => {
-                const isCorrect = o.id === f.correctOptionId
-                const chosen = chosenStillSame && o.id === f.chosenOptionId
-                return (
-                  <li key={o.id} className="flex items-center gap-2">
-                    <span className="w-5 shrink-0" aria-hidden>
-                      {isCorrect ? <Check className="size-5 text-right" /> : chosen ? <X className="size-5 text-wrong" /> : null}
-                    </span>
-                    <span className={isCorrect ? 'relative font-bold' : chosen ? 'text-wrong line-through' : 'text-ink-soft'}>
-                      {isCorrect && (
-                        <span className="marker-stroke absolute inset-x-[-4px] bottom-0 top-1/2 opacity-70" aria-hidden />
-                      )}
-                      <span className="relative">{o.text}</span>
-                    </span>
-                    <span className="sr-only">
-                      {isCorrect ? '(resposta correta)' : ''}
-                      {chosen ? '(sua resposta)' : ''}
-                    </span>
-                  </li>
-                )
-              })}
-            </ul>
+              <ul className="mt-3 space-y-1.5">
+                {f.options.map((o) => {
+                  const isCorrect = o.id === f.correctOptionId
+                  const chosen = chosenStillSame && o.id === f.chosenOptionId
+                  return (
+                    <li key={o.id} className="flex items-center gap-2">
+                      <span className="w-5 shrink-0" aria-hidden>
+                        {isCorrect ? (
+                          <Check className="size-5 text-right" />
+                        ) : chosen ? (
+                          <X className="size-5 text-wrong" />
+                        ) : null}
+                      </span>
+                      <span className={isCorrect ? 'relative font-bold' : chosen ? 'text-wrong line-through' : 'text-ink-soft'}>
+                        {isCorrect && (
+                          <span className="marker-stroke absolute inset-x-[-4px] bottom-0 top-1/2 opacity-70" aria-hidden />
+                        )}
+                        <span className="relative">{o.text}</span>
+                      </span>
+                      <span className="sr-only">
+                        {isCorrect ? '(resposta correta)' : ''}
+                        {chosen ? '(sua resposta)' : ''}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
             )}
             {f.kind !== 'TEXT' && !chosenStillSame && f.chosenText && (
               <p className="mt-2">

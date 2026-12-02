@@ -23,8 +23,7 @@ export function LeaguePanel() {
             Liga {tierName[l.tier]}
           </h2>
           <p className="text-ink-soft">
-            Fecha em {plural(l.daysLeft, 'dia', 'dias')}.{' '}
-            {l.promote > 0 && `${plural(l.promote, 'sobe', 'sobem')}`}
+            Fecha em {plural(l.daysLeft, 'dia', 'dias')}. {l.promote > 0 && `${plural(l.promote, 'sobe', 'sobem')}`}
             {l.promote > 0 && l.demote > 0 && ' e '}
             {l.demote > 0 && `${plural(l.demote, 'cai', 'caem')}`}
             {(l.promote > 0 || l.demote > 0) && ' quando a semana fechar.'}

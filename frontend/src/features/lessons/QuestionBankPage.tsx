@@ -99,7 +99,9 @@ function QuestionForm({
 
       <fieldset aria-describedby={optionsError ? 'q-options-erro' : undefined}>
         <legend className="label">
-          {isText ? 'Respostas aceitas (qualquer uma vale; maiúsculas e acentos não importam)' : 'Alternativas (marque a correta)'}
+          {isText
+            ? 'Respostas aceitas (qualquer uma vale; maiúsculas e acentos não importam)'
+            : 'Alternativas (marque a correta)'}
         </legend>
         <div className="space-y-2">
           {options.fields.map((field, i) => (

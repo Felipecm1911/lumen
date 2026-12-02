@@ -2,6 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões em [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.1.0] - 2026-12-02
+
+### Adicionado
+- Ligas semanais (Bronze, Prata, Ouro, Diamante) com promoção e rebaixamento pelo XP da semana.
+- Duelo entre colegas de turma no quiz da mesma aula.
+- Modo treino: refazer o quiz sem valer XP, conquista, desafio nem sequência.
+- Dica opcional por questão; usar a dica faz a questão valer metade do XP.
+- Questão de completar a lacuna, com várias respostas aceitas.
+- Imagens nas aulas, guardadas no banco.
+- Recuperar senha por link com prazo.
+
 ## [1.0.0] - 2026-11-27
 
 Primeira versão publicada.

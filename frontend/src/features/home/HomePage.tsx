@@ -4,6 +4,7 @@ import { AchievementIcon, Empty, ErrorState, Loading, MarkerBar, SubjectDot } fr
 import { formatDay, levelProgress, plural } from '@/lib/format'
 import { useMe, useMyAssignments, useProgress, useStudentDashboard } from '@/lib/queries'
 import { lazy, Suspense, useState } from 'react'
+import { DuelsPanel } from '@/features/duel/Duels'
 
 // Recharts é o grosso do bundle e só esta página usa: carrega à parte
 const XpChart = lazy(() => import('./XpChart').then((m) => ({ default: m.XpChart })))
@@ -183,6 +184,7 @@ export function HomePage() {
       )}
 
       <TasksPanel />
+      <DuelsPanel />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="panel" aria-labelledby="next-title">

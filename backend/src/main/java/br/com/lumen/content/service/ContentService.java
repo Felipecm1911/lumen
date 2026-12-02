@@ -301,7 +301,7 @@ public class ContentService {
 
     private static void apply(Question q, QuestionRequest req) {
         try {
-            q.update(req.statement(), req.difficulty(), req.explanation(),
+            q.update(req.statement(), req.difficulty(), req.explanation(), req.hint(), req.kindOrDefault(),
                     req.options().stream().map(o -> new Question.OptionInput(o.text(), o.correct())).toList());
         } catch (IllegalArgumentException e) {
             throw BusinessException.badRequest(e.getMessage());
@@ -310,7 +310,8 @@ public class ContentService {
 
     private static QuestionView view(Question q) {
         return new QuestionView(q.getId(), q.getStatement(), q.getDifficulty(), q.getExplanation(),
-                q.getOptions().stream().map(o -> new OptionView(o.getId(), o.getText(), o.isCorrect())).toList());
+                q.getOptions().stream().map(o -> new OptionView(o.getId(), o.getText(), o.isCorrect())).toList(),
+                q.getKind(), q.getHint());
     }
 
     // ---------- auxiliares ----------

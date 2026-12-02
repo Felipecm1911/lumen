@@ -34,8 +34,13 @@ class QuizController {
 
     @PostMapping("/lessons/{lessonId}/attempts")
     @ResponseStatus(HttpStatus.CREATED)
-    AttemptView start(@PathVariable UUID lessonId) {
-        return quiz.start(lessonId);
+    AttemptView start(@PathVariable UUID lessonId, @RequestParam(defaultValue = "false") boolean practice) {
+        return quiz.start(lessonId, practice);
+    }
+
+    @PostMapping("/attempts/{id}/questions/{questionId}/hint")
+    QuizDtos.Hint hint(@PathVariable UUID id, @PathVariable UUID questionId) {
+        return quiz.hint(id, questionId);
     }
 
     @PostMapping("/review/attempts")
@@ -46,7 +51,7 @@ class QuizController {
 
     @PostMapping("/attempts/{id}/submit")
     Result submit(@PathVariable UUID id, @Valid @RequestBody SubmitRequest req) {
-        return quiz.submit(id, req.answers());
+        return quiz.submit(id, req.answers(), req.textsOrEmpty());
     }
 
     @GetMapping("/attempts/{id}")

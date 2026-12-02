@@ -28,4 +28,14 @@ describe('parseLesson', () => {
     const [p] = parseLesson('<img src=x onerror=alert(1)>')
     expect(p.parts[0]).toEqual([{ kind: 'text', text: '<img src=x onerror=alert(1)>' }])
   })
+
+  it('imagem só de arquivo enviado ao Lumen; endereço externo vira texto', () => {
+    const id = '0f8fad5b-d9cb-469f-a165-70867728950e'
+    const [img] = parseLesson(`![Célula vegetal](/api/files/${id})`)
+    expect(img).toEqual({ kind: 'img', src: `/api/files/${id}`, parts: [[{ kind: 'text', text: 'Célula vegetal' }]] })
+    const [external] = parseLesson('![x](https://evil.example/track.png)')
+    expect(external.kind).toBe('p')
+    const [sneaky] = parseLesson(`![x](/api/files/${id}?a=1)`)
+    expect(sneaky.kind).toBe('p')
+  })
 })

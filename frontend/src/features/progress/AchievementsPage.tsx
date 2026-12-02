@@ -72,7 +72,10 @@ export function AchievementsPage() {
                       <Link to={`/tentativas/${h.attemptId}`} className="font-bold hover:text-lumen">
                         {h.lessonTitle}
                       </Link>
-                      <span className="block text-sm text-ink-soft">{h.subjectName}</span>
+                      <span className="block text-sm text-ink-soft">
+                        {h.subjectName}
+                        {h.practice && ', treino (não vale XP)'}
+                      </span>
                     </td>
                     <td className="px-5 py-3 text-sm">{formatDateTime(h.submittedAt)}</td>
                     <td className="px-5 py-3 text-end tabular-nums">

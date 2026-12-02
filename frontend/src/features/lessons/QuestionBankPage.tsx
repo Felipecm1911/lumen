@@ -15,7 +15,9 @@ import { questionSchema, type QuestionValues } from './questionSchema'
 const empty: QuestionValues = {
   statement: '',
   difficulty: 'EASY',
+  kind: 'CHOICE',
   explanation: '',
+  hint: '',
   options: [
     { text: '', correct: true },
     { text: '', correct: false },
@@ -40,6 +42,7 @@ function QuestionForm({
   const options = useFieldArray({ control: form.control, name: 'options' })
   const { errors } = form.formState
   const correctIndex = form.watch('options').findIndex((o) => o.correct)
+  const isText = form.watch('kind') === 'TEXT'
   const optionsError = errors.options?.message ?? errors.options?.root?.message
 
   return (
@@ -74,34 +77,58 @@ function QuestionForm({
         </div>
       </fieldset>
 
+      <fieldset>
+        <legend className="label">Tipo</legend>
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              ['CHOICE', 'Múltipla escolha'],
+              ['TEXT', 'Completar a lacuna'],
+            ] as const
+          ).map(([k, label]) => (
+            <label
+              key={k}
+              className="flex cursor-pointer items-center gap-2 rounded-xl border border-line px-3 py-2 has-[:checked]:border-lumen has-[:checked]:bg-lumen-soft"
+            >
+              <input type="radio" value={k} className="accent-[var(--lumen)]" {...form.register('kind')} />
+              {label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
       <fieldset aria-describedby={optionsError ? 'q-options-erro' : undefined}>
-        <legend className="label">Alternativas (marque a correta)</legend>
+        <legend className="label">
+          {isText ? 'Respostas aceitas (qualquer uma vale; maiúsculas e acentos não importam)' : 'Alternativas (marque a correta)'}
+        </legend>
         <div className="space-y-2">
           {options.fields.map((field, i) => (
             <div key={field.id} className="flex items-center gap-2">
-              <input
-                type="radio"
-                name="correct"
-                aria-label={`Alternativa ${i + 1} é a correta`}
-                className="size-5 accent-[var(--right)]"
-                checked={correctIndex === i}
-                onChange={() =>
-                  options.fields.forEach((_, j) =>
-                    form.setValue(`options.${j}.correct`, j === i, { shouldValidate: form.formState.isSubmitted }),
-                  )
-                }
-              />
+              {!isText && (
+                <input
+                  type="radio"
+                  name="correct"
+                  aria-label={`Alternativa ${i + 1} é a correta`}
+                  className="size-5 accent-[var(--right)]"
+                  checked={correctIndex === i}
+                  onChange={() =>
+                    options.fields.forEach((_, j) =>
+                      form.setValue(`options.${j}.correct`, j === i, { shouldValidate: form.formState.isSubmitted }),
+                    )
+                  }
+                />
+              )}
               <input
                 className="field"
-                aria-label={`Texto da alternativa ${i + 1}`}
+                aria-label={isText ? `Resposta aceita ${i + 1}` : `Texto da alternativa ${i + 1}`}
                 aria-invalid={!!errors.options?.[i]?.text}
                 {...form.register(`options.${i}.text`)}
               />
               <button
                 type="button"
                 className="btn-ghost px-2.5"
-                aria-label={`Remover alternativa ${i + 1}`}
-                disabled={options.fields.length <= 2}
+                aria-label={isText ? `Remover resposta ${i + 1}` : `Remover alternativa ${i + 1}`}
+                disabled={options.fields.length <= (isText ? 1 : 2)}
                 onClick={() => options.remove(i)}
               >
                 <X className="size-4" aria-hidden />
@@ -111,11 +138,26 @@ function QuestionForm({
         </div>
         <FieldError id="q-options-erro" message={optionsError ?? errors.options?.find?.((o) => o?.text)?.text?.message} />
         {options.fields.length < 6 && (
-          <button type="button" className="btn-ghost mt-2" onClick={() => options.append({ text: '', correct: false })}>
-            <Plus className="size-4" aria-hidden /> Alternativa
+          <button type="button" className="btn-ghost mt-2" onClick={() => options.append({ text: '', correct: isText })}>
+            <Plus className="size-4" aria-hidden /> {isText ? 'Outra resposta aceita' : 'Alternativa'}
           </button>
         )}
       </fieldset>
+
+      <div>
+        <label htmlFor="q-hint" className="label">
+          Dica (opcional; quem usar ganha metade do XP)
+        </label>
+        <input
+          id="q-hint"
+          className="field"
+          maxLength={300}
+          aria-invalid={!!errors.hint}
+          aria-describedby="q-hint-erro"
+          {...form.register('hint')}
+        />
+        <FieldError id="q-hint-erro" message={errors.hint?.message} />
+      </div>
 
       <div>
         <label htmlFor="q-explanation" className="label">
@@ -149,15 +191,27 @@ function QuestionCard({ q, onEdit }: { q: QuestionView; onEdit: () => void }) {
         <p className="flex-1 font-bold">{q.statement}</p>
         <DifficultyTag value={q.difficulty} />
       </div>
-      <ul className="mt-3 space-y-1">
-        {q.options.map((o) => (
-          <li key={o.id} className={`flex items-center gap-2 ${o.correct ? 'font-bold text-right' : 'text-ink-soft'}`}>
-            {o.correct ? <Check className="size-4" aria-hidden /> : <span className="size-4" aria-hidden />}
-            {o.text}
-            {o.correct && <span className="sr-only">(correta)</span>}
-          </li>
-        ))}
-      </ul>
+      {q.kind === 'TEXT' ? (
+        <p className="mt-3">
+          <span className="text-ink-soft">Lacuna. Respostas aceitas: </span>
+          <strong>{q.options.map((o) => o.text).join(', ')}</strong>
+        </p>
+      ) : (
+        <ul className="mt-3 space-y-1">
+          {q.options.map((o) => (
+            <li key={o.id} className={`flex items-center gap-2 ${o.correct ? 'font-bold text-right' : 'text-ink-soft'}`}>
+              {o.correct ? <Check className="size-4" aria-hidden /> : <span className="size-4" aria-hidden />}
+              {o.text}
+              {o.correct && <span className="sr-only">(correta)</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {q.hint && (
+        <p className="mt-3 text-sm">
+          <strong>Dica:</strong> {q.hint}
+        </p>
+      )}
       {q.explanation && <p className="mt-3 text-sm text-ink-soft">{q.explanation}</p>}
       <div className="mt-4 flex gap-2">
         <button className="btn-ghost px-3 py-1.5" onClick={onEdit}>
@@ -180,7 +234,9 @@ function QuestionCard({ q, onEdit }: { q: QuestionView; onEdit: () => void }) {
 const trueFalse: QuestionValues = {
   statement: '',
   difficulty: 'EASY',
+  kind: 'CHOICE',
   explanation: '',
+  hint: '',
   options: [
     { text: 'Verdadeiro', correct: true },
     { text: 'Falso', correct: false },
@@ -317,7 +373,7 @@ export function QuestionBankPage() {
       {drafts.length > 0 && editing !== 'new' && (
         <Suggestions
           drafts={drafts}
-          onReview={(i) => startNew({ ...drafts[i], explanation: drafts[i].explanation ?? '' }, i)}
+          onReview={(i) => startNew({ ...drafts[i], kind: 'CHOICE', hint: '', explanation: drafts[i].explanation ?? '' }, i)}
           onDiscard={dropDraft}
         />
       )}
@@ -333,6 +389,8 @@ export function QuestionBankPage() {
                   initial={{
                     statement: q.statement,
                     difficulty: q.difficulty,
+                    kind: q.kind,
+                    hint: q.hint,
                     explanation: q.explanation,
                     options: q.options.map(({ text, correct }) => ({ text, correct })),
                   }}

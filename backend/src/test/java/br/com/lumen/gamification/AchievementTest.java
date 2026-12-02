@@ -37,8 +37,14 @@ class AchievementTest {
 
     @Test
     void todasAsConquistas() {
-        assertThat(Achievement.earned(new StudentStats(10, 1, 7, 1, 5)))
+        assertThat(Achievement.earned(new StudentStats(10, 1, 7, 1, 5, 1)))
                 .containsExactlyInAnyOrder(Achievement.values());
+    }
+
+    @Test
+    void duelistaPrecisaVencerUmDuelo() {
+        assertThat(Achievement.earned(new StudentStats(1, 0, 1, 0, 1, 0))).doesNotContain(Achievement.DUELIST);
+        assertThat(Achievement.earned(new StudentStats(1, 0, 1, 0, 1, 1))).contains(Achievement.DUELIST);
     }
 
     @Test

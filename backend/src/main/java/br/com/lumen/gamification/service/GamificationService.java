@@ -108,7 +108,7 @@ public class GamificationService {
     public GamificationRules.Streak streakInfo(UUID studentId) {
         List<LocalDate> days = jdbc.queryForList("""
                 select distinct (submitted_at at time zone ?)::date from quiz_attempt
-                where student_id = ? and submitted_at > now() - interval '400 days'
+                where student_id = ? and not practice and submitted_at > now() - interval '400 days'
                 """, LocalDate.class, clock.zone().getId(), studentId);
         return GamificationRules.streakWithShields(new HashSet<>(days), clock.today());
     }
@@ -124,7 +124,7 @@ public class GamificationService {
 
     /** Contagem sobre as tentativas enviadas nesta semana; `what` e `filter` são fixos no código, nunca vêm do usuário. */
     private long weekCount(UUID studentId, String what, String filter) {
-        return jdbc.queryForObject("select count(" + what + ") from quiz_attempt where student_id = ? and submitted_at >= ? and "
+        return jdbc.queryForObject("select count(" + what + ") from quiz_attempt where student_id = ? and not practice and submitted_at >= ? and "
                 + filter, Long.class, studentId, Timestamp.from(weekStart()));
     }
 
@@ -136,7 +136,7 @@ public class GamificationService {
             case PERFECT_QUIZZES -> weekCount(studentId, "distinct lesson_id", "correct_count = total");
             case CORRECT_ANSWERS -> jdbc.queryForObject("""
                     select count(distinct x.question_id) from attempt_answer x join quiz_attempt a on a.id = x.attempt_id
-                    where a.student_id = ? and a.submitted_at >= ? and x.correct
+                    where a.student_id = ? and not a.practice and a.submitted_at >= ? and x.correct
                     """, Long.class, studentId, Timestamp.from(weekStart()));
         };
         return new ChallengeProgress(c, (int) Math.min(progress, c.target()), progress >= c.target());
@@ -146,11 +146,18 @@ public class GamificationService {
         Map<String, Object> row = jdbc.queryForMap("""
                 select count(*) filter (where submitted_at is not null) as quizzes,
                        count(*) filter (where submitted_at is not null and correct_count = total) as perfect
-                from quiz_attempt where student_id = ?
+                from quiz_attempt where student_id = ? and not practice
                 """, studentId);
         long challenges = jdbc.queryForObject("select count(*) from xp_event where student_id = ? and source = 'CHALLENGE'",
                 Long.class, studentId);
+        long duelsWon = jdbc.queryForObject("""
+                select count(*) from duel d
+                join quiz_attempt c on c.id = d.challenger_attempt join quiz_attempt o on o.id = d.opponent_attempt
+                where c.submitted_at is not null and o.submitted_at is not null
+                  and ((d.challenger_id = ? and c.correct_count * 100 / c.total > o.correct_count * 100 / o.total)
+                    or (d.opponent_id = ? and o.correct_count * 100 / o.total > c.correct_count * 100 / c.total))
+                """, Long.class, studentId, studentId);
         return new StudentStats(((Number) row.get("quizzes")).longValue(), ((Number) row.get("perfect")).longValue(),
-                streak(studentId), challenges, GamificationRules.levelFor(totalXp(studentId)));
+                streak(studentId), challenges, GamificationRules.levelFor(totalXp(studentId)), duelsWon);
     }
 }

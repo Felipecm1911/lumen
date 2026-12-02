@@ -19,8 +19,12 @@ public class AttemptAnswer {
     private UUID chosenOptionId;
     private String chosenText;
     private Boolean correct;
+    private boolean hintUsed;
 
     protected AttemptAnswer() {}
+
+    public void useHint() { this.hintUsed = true; }
+    public boolean isHintUsed() { return hintUsed; }
 
     public AttemptAnswer(UUID attemptId, UUID questionId, int position) {
         this.attemptId = attemptId;

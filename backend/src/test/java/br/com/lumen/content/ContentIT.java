@@ -65,10 +65,13 @@ class ContentIT extends IntegrationTest {
         send(post(url), t, """
                 {"statement":"x","difficulty":"EASY","options":[{"text":"a","correct":true},{"text":"b","correct":true}]}
                 """).andExpect(status().isBadRequest());
-        // uma alternativa só
+        // uma alternativa só: vale para lacuna, não para múltipla escolha
         send(post(url), t, """
                 {"statement":"x","difficulty":"EASY","options":[{"text":"a","correct":true}]}
-                """).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors[0].field").value("options"));
+                """).andExpect(status().isBadRequest()).andExpect(jsonPath("$.detail").value("Use de 2 a 6 alternativas."));
+        send(post(url), t, """
+                {"statement":"x","difficulty":"EASY","kind":"TEXT","options":[]}
+                """).andExpect(status().isBadRequest());
         // sem enunciado
         send(post(url), t, """
                 {"statement":"","difficulty":"EASY","options":[{"text":"a","correct":true},{"text":"b","correct":false}]}

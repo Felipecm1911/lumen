@@ -22,4 +22,9 @@ public final class AuthDtos {
     public record MeResponse(UUID id, String name, String email, Role role) {}
 
     public record CsrfResponse(String headerName, String token) {}
+
+    public record ForgotRequest(@NotBlank(message = "Informe o e-mail") @Size(max = 254) String email) {}
+
+    public record ResetRequest(@NotBlank @Size(max = 100) String token,
+            @NotBlank @Size(min = 8, max = 72, message = "A senha precisa ter de 8 a 72 caracteres") String password) {}
 }

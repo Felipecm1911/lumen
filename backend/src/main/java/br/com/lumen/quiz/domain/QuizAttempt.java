@@ -18,15 +18,24 @@ public class QuizAttempt {
     private Integer correctCount;
     private int total;
     private Integer xpAwarded;
+    private boolean practice;
 
     protected QuizAttempt() {}
 
     public QuizAttempt(UUID studentId, UUID lessonId, int total) {
+        this(studentId, lessonId, total, false);
+    }
+
+    /** practice: modo treino, sem XP, conquistas, desafio nem sequência. */
+    public QuizAttempt(UUID studentId, UUID lessonId, int total, boolean practice) {
         this.id = UUID.randomUUID();
         this.studentId = studentId;
         this.lessonId = lessonId;
         this.total = total;
+        this.practice = practice;
     }
+
+    public boolean isPractice() { return practice; }
 
     public void submit(int correctCount, int xpAwarded) {
         this.submittedAt = Instant.now();

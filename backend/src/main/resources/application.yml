@@ -15,6 +15,19 @@ spring:
     jdbc.initialize-schema: never
     timeout: 8h
   jackson.time-zone: America/Sao_Paulo
+  servlet.multipart:
+    max-file-size: 2MB
+    max-request-size: 3MB
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties.mail.smtp:
+      auth: ${MAIL_SMTP_AUTH:false}
+      starttls.enable: ${MAIL_STARTTLS:false}
+      connectiontimeout: 5000
+      timeout: 5000
 server:
   port: ${SERVER_PORT:8082}
   # atrás do nginx: o IP real (usado no limite de login) vem do X-Forwarded-For de proxies internos
@@ -24,8 +37,13 @@ server:
     same-site: lax
     secure: ${APP_COOKIE_SECURE:false}
 management.endpoints.web.exposure.include: health
+# e-mail fora do ar não deixa a API "doente": só a recuperação de senha depende dele
+management.health.mail.enabled: false
 spring.data.web.pageable.max-page-size: 100
 springdoc:
   swagger-ui.path: /swagger-ui.html
 app:
   zone: America/Sao_Paulo
+  # endereço que aparece nos links dos e-mails
+  public-url: ${APP_PUBLIC_URL:http://localhost:5183}
+  mail-from: ${MAIL_FROM:Lumen <nao-responda@lumen.local>}

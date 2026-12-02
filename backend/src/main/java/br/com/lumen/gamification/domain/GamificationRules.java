@@ -23,6 +23,11 @@ public final class GamificationRules {
         };
     }
 
+    /** Com dica a questão vale metade (arredonda para baixo). O 1º acerto continua sendo o único pago. */
+    public static int xpFor(Difficulty d, boolean hintUsed) {
+        return hintUsed ? xpFor(d) / 2 : xpFor(d);
+    }
+
     /** Nível L começa em 50·L·(L−1) XP. */
     public static long xpForLevel(int level) {
         return 50L * level * (level - 1);

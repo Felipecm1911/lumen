@@ -11,7 +11,8 @@ public enum Achievement {
     STREAK_7("Imparável", "Estude 7 dias seguidos", "zap", s -> s.streak() >= 7),
     QUIZZES_10("Maratonista", "Envie 10 quizzes", "medal", s -> s.quizzesSubmitted() >= 10),
     LEVEL_5("Nível 5", "Alcance o nível 5", "star", s -> s.level() >= 5),
-    WEEKLY_CHAMPION("Campeão da semana", "Complete um desafio semanal", "trophy", s -> s.weeklyChallengesDone() >= 1);
+    WEEKLY_CHAMPION("Campeão da semana", "Complete um desafio semanal", "trophy", s -> s.weeklyChallengesDone() >= 1),
+    DUELIST("Duelista", "Vença um duelo contra um colega", "swords", s -> s.duelsWon() >= 1);
 
     private final String title;
     private final String description;

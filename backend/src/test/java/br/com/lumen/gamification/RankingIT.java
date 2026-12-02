@@ -88,7 +88,7 @@ class RankingIT extends IntegrationTest {
                 .andExpect(jsonPath("$.quizzesThisWeek").value(1))
                 .andExpect(jsonPath("$.challenge.key").value("2026-W48"))
                 .andExpect(jsonPath("$.challenge.progress").value(1))
-                .andExpect(jsonPath("$.achievements.length()").value(7))
+                .andExpect(jsonPath("$.achievements.length()").value(8))
                 .andExpect(jsonPath("$.achievements[?(@.code == 'FIRST_QUIZ')].unlockedAt").isNotEmpty());
     }
 

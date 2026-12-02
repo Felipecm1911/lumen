@@ -63,4 +63,5 @@ public class AppUser {
     public void setActive(boolean active) { this.active = active; }
     public void setRankingVisibility(Visibility v) { this.rankingVisibility = v; }
     public void setWeeklyGoal(int goal) { this.weeklyGoal = goal; }
+    public void setPasswordHash(String hash) { this.passwordHash = hash; }
 }

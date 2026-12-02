@@ -1,5 +1,6 @@
-import { CalendarCheck, ListChecks, Pencil, Play, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { CalendarCheck, ImagePlus, ListChecks, Pencil, Play, Trash2 } from 'lucide-react'
+import { ChallengeForm } from '@/features/duel/Duels'
+import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { ErrorState, LessonContent, Loading } from '@/components/ui'
@@ -14,6 +15,25 @@ function LessonEditor({ lesson, onDone }: { lesson: LessonDetail; onDone: () => 
   const save = useSave(() =>
     api(path`/lessons/${lesson.id}`, { method: 'PUT', body: { title, content, position: lesson.position } }),
   )
+  const textarea = useRef<HTMLTextAreaElement>(null)
+  const [uploading, setUploading] = useState(false)
+  // envia a imagem e põe a linha ![...](/api/files/id) onde está o cursor; o professor troca a descrição
+  const insertImage = async (file: File) => {
+    const form = new FormData()
+    form.append('file', file)
+    setUploading(true)
+    try {
+      const { url } = await api<{ url: string }>('/files', { method: 'POST', form })
+      const at = textarea.current?.selectionStart ?? content.length
+      const line = `\n\n![Descreva a imagem para quem não enxerga](${url})\n\n`
+      setContent((c) => c.slice(0, at) + line + c.slice(at))
+      toast.success('Imagem inserida. Troque a descrição pelo que ela mostra.')
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : 'Não foi possível enviar a imagem.')
+    } finally {
+      setUploading(false)
+    }
+  }
   return (
     <form
       className="panel space-y-4"
@@ -33,9 +53,24 @@ function LessonEditor({ lesson, onDone }: { lesson: LessonDetail; onDone: () => 
           Conteúdo
         </label>
         <p id="l-content-help" className="mb-2 text-sm text-ink-soft">
-          Use "## " para títulos, "- " para listas, **negrito** e `código`.
+          Use "## " para títulos, "- " para listas, **negrito** e `código`. Imagens: PNG, JPEG, WebP ou GIF de até 2 MB.
         </p>
+        <label className="btn-ghost mb-2 cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-lumen">
+          <ImagePlus className="size-4" aria-hidden /> {uploading ? 'Enviando imagem…' : 'Inserir imagem'}
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            className="sr-only"
+            disabled={uploading}
+            onChange={(e) => {
+              const f = e.target.files?.[0]
+              e.target.value = ''
+              if (f) void insertImage(f)
+            }}
+          />
+        </label>
         <textarea
+          ref={textarea}
           id="l-content"
           aria-describedby="l-content-help"
           rows={14}
@@ -186,6 +221,11 @@ export function LessonPage() {
                   <Play className="size-5" aria-hidden />
                   {l.bestPercent === null ? 'Começar quiz' : 'Refazer quiz'}
                 </button>
+                {l.questionCount > 0 && (
+                  <Link to={`/aulas/${l.id}/quiz?treino=1`} className="btn-ghost mt-2 w-full">
+                    Treinar sem valer XP
+                  </Link>
+                )}
               </div>
             )}
             {student && attempts.length > 0 && (
@@ -205,6 +245,7 @@ export function LessonPage() {
                 </ul>
               </div>
             )}
+            {student && l.questionCount > 0 && <ChallengeForm lessonId={l.id} />}
             {!student && <AssignForm lessonId={l.id} />}
             {l.canEdit && (
               <div className="panel space-y-2">

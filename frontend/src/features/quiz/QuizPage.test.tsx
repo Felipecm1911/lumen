@@ -13,7 +13,8 @@ const attempt = (id: string, statement: string): AttemptView => ({
   attemptId: id,
   lessonId: 'l1',
   lessonTitle: 'Frações',
-  questions: [{ id: 'q1', statement, difficulty: 'EASY', options: [{ id: 'o1', text: 'Um' }] }],
+  practice: false,
+  questions: [{ id: 'q1', statement, difficulty: 'EASY', kind: 'CHOICE', hasHint: false, options: [{ id: 'o1', text: 'Um' }] }],
 })
 
 describe('QuizPage', () => {

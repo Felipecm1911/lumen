@@ -17,6 +17,7 @@ export function FeedbackList({ items }: { items: Feedback[] }) {
                 {n + 1}. {f.statement}
               </p>
               <div className="flex items-center gap-2">
+                {f.hintUsed && <span className="rounded-full bg-sunken px-2.5 py-0.5 text-sm">Com dica</span>}
                 <DifficultyTag value={f.difficulty} />
                 {f.xp > 0 && (
                   <span className="rounded-full bg-marker px-2.5 py-0.5 text-sm font-bold text-marker-ink">+{f.xp} XP</span>
@@ -27,6 +28,17 @@ export function FeedbackList({ items }: { items: Feedback[] }) {
               {f.correct ? <Check className="size-4" aria-hidden /> : <X className="size-4" aria-hidden />}
               {f.correct ? 'Você acertou' : 'Você errou'}
             </p>
+            {f.kind === 'TEXT' ? (
+              <div className="mt-3 space-y-1">
+                <p>
+                  Você escreveu: <span className={f.correct ? 'font-bold' : 'text-wrong'}>{f.chosenText || '(em branco)'}</span>
+                </p>
+                <p className="text-ink-soft">
+                  {f.options.length > 1 ? 'Respostas aceitas: ' : 'Resposta: '}
+                  <strong className="text-ink">{f.options.map((o) => o.text).join(', ')}</strong>
+                </p>
+              </div>
+            ) : (
             <ul className="mt-3 space-y-1.5">
               {f.options.map((o) => {
                 const isCorrect = o.id === f.correctOptionId
@@ -50,7 +62,8 @@ export function FeedbackList({ items }: { items: Feedback[] }) {
                 )
               })}
             </ul>
-            {!chosenStillSame && f.chosenText && (
+            )}
+            {f.kind !== 'TEXT' && !chosenStillSame && f.chosenText && (
               <p className="mt-2">
                 Sua resposta na época: <span className={f.correct ? 'font-bold' : 'text-wrong'}>{f.chosenText}</span>
               </p>

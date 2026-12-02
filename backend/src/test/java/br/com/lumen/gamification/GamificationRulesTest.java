@@ -22,6 +22,14 @@ class GamificationRulesTest {
         assertThat(GamificationRules.xpFor(Difficulty.HARD)).isEqualTo(30);
     }
 
+    @Test
+    void dicaCustaMetadeDoXp() {
+        assertThat(GamificationRules.xpFor(Difficulty.EASY, true)).isEqualTo(5);
+        assertThat(GamificationRules.xpFor(Difficulty.MEDIUM, true)).isEqualTo(10);
+        assertThat(GamificationRules.xpFor(Difficulty.HARD, true)).isEqualTo(15);
+        assertThat(GamificationRules.xpFor(Difficulty.HARD, false)).isEqualTo(30);
+    }
+
     @ParameterizedTest
     @CsvSource({ "0,1", "99,1", "100,2", "299,2", "300,3", "600,4", "999,4", "1000,5", "4500,10" })
     void nivelPorXp(long xp, int level) {

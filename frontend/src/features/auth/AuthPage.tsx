@@ -141,6 +141,13 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
             {signup && input('name', 'Nome', 'text', 'name')}
             {input('email', 'E-mail', 'email', 'email')}
             {input('password', 'Senha', 'password', signup ? 'new-password' : 'current-password')}
+            {!signup && (
+              <p className="-mt-2 text-end text-sm">
+                <Link to="/esqueci-senha" className="text-lumen underline-offset-4 hover:underline">
+                  Esqueci minha senha
+                </Link>
+              </p>
+            )}
             {auth.isError && !(auth.error instanceof ApiError && Object.keys(auth.error.fieldErrors).length) && (
               <p role="alert" className="rounded-xl bg-wrong-soft px-3 py-2 text-wrong">
                 {auth.error instanceof ApiError ? auth.error.message : 'Não foi possível falar com o servidor.'}

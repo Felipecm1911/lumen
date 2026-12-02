@@ -39,15 +39,20 @@ export type QuestionView = {
   difficulty: Difficulty
   explanation: string
   options: { id: string; text: string; correct: boolean }[]
+  kind: QuestionKind
+  hint: string
 }
 
+export type QuestionKind = 'CHOICE' | 'TEXT'
 export type PublicOption = { id: string; text: string }
 /** lessonId null = quiz de revisão espaçada (questões de várias aulas) */
 export type AttemptView = {
   attemptId: string
   lessonId: string | null
   lessonTitle: string
-  questions: { id: string; statement: string; difficulty: Difficulty; options: PublicOption[] }[]
+  /** lacuna (TEXT) vem sem opções; hasHint diz se há dica, sem o texto */
+  questions: { id: string; statement: string; difficulty: Difficulty; options: PublicOption[]; kind: QuestionKind; hasHint: boolean }[]
+  practice: boolean
 }
 
 export type Feedback = {
@@ -61,7 +66,10 @@ export type Feedback = {
   correct: boolean
   explanation: string
   xp: number
+  /** na lacuna: as respostas aceitas */
   options: PublicOption[]
+  kind: QuestionKind
+  hintUsed: boolean
 }
 
 export type QuizResult = {
@@ -81,6 +89,7 @@ export type QuizResult = {
   achievements: { code: string; title: string; icon: string; xp: number }[]
   challengeCompleted: boolean
   feedback: Feedback[]
+  practice: boolean
 }
 
 export type Review = {
@@ -93,6 +102,7 @@ export type Review = {
   xp: number
   submittedAt: string
   feedback: Feedback[]
+  practice: boolean
 }
 
 export type HistoryItem = {
@@ -105,6 +115,7 @@ export type HistoryItem = {
   percent: number
   xp: number
   submittedAt: string
+  practice: boolean
 }
 
 export type Achievement = {
@@ -189,6 +200,30 @@ export type QuestionDraft = {
 }
 
 export type Features = { aiQuestions: boolean }
+
+export type DuelOutcome = 'WAITING_ME' | 'WAITING_THEM' | 'WON' | 'LOST' | 'DRAW' | 'EXPIRED'
+/** theirPercent só vem quando os dois terminaram */
+export type Duel = {
+  id: string
+  lessonId: string
+  lessonTitle: string
+  opponentName: string
+  challengedByMe: boolean
+  myPercent: number | null
+  theirPercent: number | null
+  outcome: DuelOutcome
+  expiresAt: string
+}
+
+export type LeagueTier = 'BRONZE' | 'PRATA' | 'OURO' | 'DIAMANTE'
+export type League = {
+  tier: LeagueTier
+  weekStart: string
+  daysLeft: number
+  promote: number
+  demote: number
+  standings: { position: number; name: string; xp: number; me: boolean; zone: 'UP' | 'STAY' | 'DOWN' }[]
+}
 
 export type SubjectDashboard = {
   subjectId: string

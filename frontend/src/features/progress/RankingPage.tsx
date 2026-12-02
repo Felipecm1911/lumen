@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router'
 import { Empty, ErrorState, Loading, PageTitle } from '@/components/ui'
 import { useClasses, useMe, useRanking } from '@/lib/queries'
 import type { RankingEntry } from '@/lib/types'
+import { LeaguePanel } from './LeaguePanel'
 
 const podium = ['bg-marker text-marker-ink', 'bg-lumen-soft text-lumen', 'bg-sunken text-ink']
 
@@ -46,6 +47,7 @@ export function RankingPage() {
   return (
     <div className="space-y-6">
       <PageTitle>Ranking</PageTitle>
+      {student && <LeaguePanel />}
       <div className="flex flex-wrap items-center gap-3">
         {!!classes.data?.length && (
           <div>

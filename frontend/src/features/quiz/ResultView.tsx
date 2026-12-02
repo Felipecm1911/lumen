@@ -63,8 +63,10 @@ export function ResultView({ result, onRetry }: { result: QuizResult; onRetry?: 
             </div>
           )}
         </dl>
-        {gained === 0 && (
-          <p className="mt-4 text-ink-soft">Estas questões você já tinha acertado antes, então não valem XP de novo.</p>
+        {result.practice ? (
+          <p className="mt-4 text-ink-soft">Foi um treino: não vale XP, mas as questões que você errou entram na sua revisão.</p>
+        ) : (
+          gained === 0 && <p className="mt-4 text-ink-soft">Estas questões você já tinha acertado antes, então não valem XP de novo.</p>
         )}
         {levelUp && (
           <p className="mt-6 inline-block rounded-full bg-lumen px-5 py-2 font-display text-xl font-bold text-lumen-ink">

@@ -5,7 +5,9 @@ import type {
   AuditEntry,
   ClassAssignment,
   ClassMember,
+  Duel,
   Features,
+  League,
   MyAssignment,
   ClassView,
   HistoryItem,
@@ -100,6 +102,14 @@ export const useClassAssignments = (classId: string | undefined) =>
   })
 
 export const useAudit = () => useQuery({ queryKey: ['admin', 'audit'], queryFn: () => api<AuditEntry[]>('/admin/audit') })
+
+export const useDuels = () => useQuery({ queryKey: ['duels'], queryFn: () => api<Duel[]>('/duels') })
+
+export const useOpponents = (enabled: boolean) =>
+  useQuery({ queryKey: ['duels', 'opponents'], queryFn: () => api<{ id: string; name: string }[]>('/duels/opponents'), enabled })
+
+export const useLeague = (enabled: boolean) =>
+  useQuery({ queryKey: ['ranking', 'league'], queryFn: () => api<League>('/league'), enabled })
 
 export const useFeatures = () =>
   useQuery({ queryKey: ['features'], queryFn: () => api<Features>('/features'), staleTime: Infinity })

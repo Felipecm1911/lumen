@@ -21,6 +21,7 @@ import br.com.lumen.auth.api.AuthDtos.LoginRequest;
 import br.com.lumen.auth.api.AuthDtos.MeResponse;
 import br.com.lumen.auth.api.AuthDtos.SignupRequest;
 import br.com.lumen.auth.service.AuthService;
+import br.com.lumen.auth.service.PasswordResetService;
 import br.com.lumen.shared.security.CurrentUser;
 
 @RestController
@@ -28,10 +29,12 @@ import br.com.lumen.shared.security.CurrentUser;
 class AuthController {
 
     private final AuthService auth;
+    private final PasswordResetService passwordReset;
     private final SecurityContextRepository contextRepository;
 
-    AuthController(AuthService auth, SecurityContextRepository contextRepository) {
+    AuthController(AuthService auth, PasswordResetService passwordReset, SecurityContextRepository contextRepository) {
         this.auth = auth;
+        this.passwordReset = passwordReset;
         this.contextRepository = contextRepository;
     }
 
@@ -50,6 +53,19 @@ class AuthController {
     @PostMapping("/login")
     MeResponse login(@Valid @RequestBody LoginRequest req, HttpServletRequest request, HttpServletResponse response) {
         return startSession(auth.login(req.email(), req.password(), request.getRemoteAddr()), request, response);
+    }
+
+    /** Sempre 204, exista ou não a conta. */
+    @PostMapping("/password/forgot")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void forgot(@Valid @RequestBody AuthDtos.ForgotRequest req, HttpServletRequest request) {
+        passwordReset.request(req.email(), request.getRemoteAddr());
+    }
+
+    @PostMapping("/password/reset")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void reset(@Valid @RequestBody AuthDtos.ResetRequest req) {
+        passwordReset.reset(req.token(), req.password());
     }
 
     @GetMapping("/me")

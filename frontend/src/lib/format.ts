@@ -18,8 +18,13 @@ export const formatDay = (isoDate: string) => dayFmt.format(new Date(`${isoDate}
 
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
-/** Markdown mínimo das aulas: ## títulos, listas com "- ", **negrito** e `código`. Sem HTML: tudo vira texto. */
-export type Block = { kind: 'h2' | 'p' | 'ul'; parts: Inline[][] }
+/**
+ * Markdown mínimo das aulas: ## títulos, listas com "- ", **negrito**, `código` e ![descrição](/api/files/<id>)
+ * numa linha sozinha. Sem HTML: tudo vira texto. Imagem só de arquivo enviado ao Lumen (nada de rastreio externo).
+ */
+export type Block = { kind: 'h2' | 'p' | 'ul' | 'img'; parts: Inline[][]; src?: string }
+
+const IMAGE_LINE = /^!\[([^\]]*)\]\((\/api\/files\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\)$/
 export type Inline = { kind: 'text' | 'strong' | 'code'; text: string }
 
 export function parseLesson(md: string): Block[] {
@@ -39,7 +44,11 @@ export function parseLesson(md: string): Block[] {
       continue
     }
     list = null
-    if (line.startsWith('## ')) {
+    const image = IMAGE_LINE.exec(line)
+    if (image) {
+      flushPara()
+      blocks.push({ kind: 'img', src: image[2], parts: [[{ kind: 'text', text: image[1] }]] })
+    } else if (line.startsWith('## ')) {
       flushPara()
       blocks.push({ kind: 'h2', parts: [inline(line.slice(3))] })
     } else if (line === '') {

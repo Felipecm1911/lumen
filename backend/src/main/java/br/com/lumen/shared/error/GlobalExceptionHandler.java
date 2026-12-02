@@ -50,6 +50,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.FORBIDDEN, "Acesso negado", "Seu perfil não permite esta operação.");
     }
 
+    /** O Spring já responde 413; aqui só a mensagem em português. */
+    @Override
+    protected org.springframework.http.ResponseEntity<Object> handleMaxUploadSizeExceededException(
+            org.springframework.web.multipart.MaxUploadSizeExceededException ex, org.springframework.http.HttpHeaders headers,
+            org.springframework.http.HttpStatusCode status, org.springframework.web.context.request.WebRequest request) {
+        return org.springframework.http.ResponseEntity.status(status)
+                .body(problem(HttpStatus.CONTENT_TOO_LARGE, "Arquivo grande demais", "Envie uma imagem de até 2 MB."));
+    }
+
     @ExceptionHandler(Exception.class)
     ProblemDetail unexpected(Exception e) {
         String traceId = UUID.randomUUID().toString();

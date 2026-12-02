@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 import { AppLayout, RequireRole } from './AppLayout'
 import { AuthPage } from '@/features/auth/AuthPage'
+import { ForgotPasswordPage, ResetPasswordPage } from '@/features/auth/PasswordPages'
 import { HomePage } from '@/features/home/HomePage'
 import { SubjectsPage } from '@/features/subjects/SubjectsPage'
 import { SubjectPage } from '@/features/subjects/SubjectPage'
@@ -21,6 +22,8 @@ const staff = (el: React.ReactNode) => <RequireRole roles={['TEACHER', 'ADMIN']}
 export const router = createBrowserRouter([
   { path: '/entrar', element: <AuthPage mode="login" /> },
   { path: '/cadastro', element: <AuthPage mode="signup" /> },
+  { path: '/esqueci-senha', element: <ForgotPasswordPage /> },
+  { path: '/redefinir-senha', element: <ResetPasswordPage /> },
   {
     element: <AppLayout />,
     children: [

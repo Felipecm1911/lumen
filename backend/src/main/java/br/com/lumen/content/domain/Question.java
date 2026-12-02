@@ -27,6 +27,9 @@ public class Question {
     @Enumerated(EnumType.STRING)
     private Difficulty difficulty;
     private String explanation;
+    @Enumerated(EnumType.STRING)
+    private QuestionKind kind = QuestionKind.CHOICE;
+    private String hint = "";
     private boolean archived;
     private Instant createdAt = Instant.now();
 
@@ -48,9 +51,27 @@ public class Question {
      * (a escolha antiga perde a referência; a resposta guarda se acertou).
      */
     public void update(String statement, Difficulty difficulty, String explanation, List<OptionInput> inputs) {
-        if (inputs.stream().filter(OptionInput::correct).count() != 1) {
-            throw new IllegalArgumentException("Exatamente uma alternativa deve ser a correta.");
+        update(statement, difficulty, explanation, "", QuestionKind.CHOICE, inputs);
+    }
+
+    /** Lacuna: todas as "alternativas" são respostas aceitas (1 a 6). Escolha: 2 a 6, exatamente uma correta. */
+    public void update(String statement, Difficulty difficulty, String explanation, String hint, QuestionKind kind,
+            List<OptionInput> inputs) {
+        if (kind == QuestionKind.TEXT) {
+            if (inputs.isEmpty() || inputs.size() > 6) {
+                throw new IllegalArgumentException("Informe de 1 a 6 respostas aceitas.");
+            }
+            inputs = inputs.stream().map(i -> new OptionInput(i.text(), true)).toList();
+        } else {
+            if (inputs.size() < 2 || inputs.size() > 6) {
+                throw new IllegalArgumentException("Use de 2 a 6 alternativas.");
+            }
+            if (inputs.stream().filter(OptionInput::correct).count() != 1) {
+                throw new IllegalArgumentException("Exatamente uma alternativa deve ser a correta.");
+            }
         }
+        this.kind = kind;
+        this.hint = hint == null ? "" : hint.trim();
         this.statement = statement.trim();
         this.difficulty = difficulty;
         this.explanation = explanation == null ? "" : explanation.trim();
@@ -81,8 +102,15 @@ public class Question {
     public String getExplanation() { return explanation; }
     public boolean isArchived() { return archived; }
     public List<QuestionOption> getOptions() { return options; }
+    public QuestionKind getKind() { return kind; }
+    public String getHint() { return hint; }
 
     public QuestionOption correctOption() {
         return options.stream().filter(QuestionOption::isCorrect).findFirst().orElseThrow();
+    }
+
+    /** Lacuna: o texto digitado bate com alguma resposta aceita? */
+    public boolean accepts(String typed) {
+        return TextAnswer.matches(typed, options.stream().map(QuestionOption::getText).toList());
     }
 }

@@ -13,6 +13,7 @@ import br.com.lumen.classes.ClassService;
 import br.com.lumen.gamification.domain.Achievement;
 import br.com.lumen.gamification.domain.WeeklyChallenge;
 import br.com.lumen.gamification.service.GamificationService;
+import br.com.lumen.gamification.service.LeagueService;
 import br.com.lumen.gamification.service.RankingService;
 import br.com.lumen.gamification.service.RankingService.Ranking;
 import br.com.lumen.shared.security.CurrentUser;
@@ -31,11 +32,14 @@ class GamificationController {
     private final GamificationService gamification;
     private final RankingService ranking;
     private final ClassService classes;
+    private final LeagueService leagues;
 
-    GamificationController(GamificationService gamification, RankingService ranking, ClassService classes) {
+    GamificationController(GamificationService gamification, RankingService ranking, ClassService classes,
+            LeagueService leagues) {
         this.gamification = gamification;
         this.ranking = ranking;
         this.classes = classes;
+        this.leagues = leagues;
     }
 
     @GetMapping("/api/me/progress")
@@ -48,6 +52,13 @@ class GamificationController {
                         WeeklyChallenge.REWARD_XP),
                 Arrays.stream(Achievement.values()).map(a -> new AchievementView(a.name(), a.title(), a.description(),
                         a.icon(), a.rewardXp(), p.achievements().get(a))).toList());
+    }
+
+    /** Liga semanal do aluno (204 para quem não é aluno). */
+    @GetMapping("/api/league")
+    org.springframework.http.ResponseEntity<LeagueService.League> league() {
+        var mine = leagues.mine();
+        return mine == null ? org.springframework.http.ResponseEntity.noContent().build() : org.springframework.http.ResponseEntity.ok(mine);
     }
 
     @GetMapping("/api/ranking")

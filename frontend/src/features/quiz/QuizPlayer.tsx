@@ -100,7 +100,9 @@ export function QuizPlayer({
                 onChange={(e) => setTexts((t) => ({ ...t, [q.id]: e.target.value }))}
                 onKeyDown={(e) => {
                   // Enter avança (ou envia na última), como clicar no botão
-                  if (e.key === 'Enter' && done(q.id)) last ? answered === total && submit() : setIndex((i) => i + 1)
+                  if (e.key !== 'Enter' || !done(q.id)) return
+                  if (!last) setIndex((i) => i + 1)
+                  else if (answered === total) submit()
                 }}
               />
               <p className="mt-1 text-sm text-ink-soft">Maiúsculas e acentos não importam.</p>

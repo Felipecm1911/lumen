@@ -26,9 +26,12 @@ export async function loginAs(page: Page, email: string, password = 'demo1234') 
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Senha').fill(password)
   // testes em paralelo entram na mesma conta demo; a trava por conta devolve 429 a quem chega junto
-  for (let i = 0; i < 5 && (await page.url()).includes('/entrar'); i++) {
-    await page.getByRole('button', { name: 'Entrar' }).click()
-    await page.waitForURL((u) => !u.pathname.includes('entrar'), { timeout: 1500 }).catch(() => {})
+  // espera a resposta de cada clique (nunca um tempo fixo); 429 = outro teste entrando agora, tenta de novo
+  for (let i = 0; i < 8; i++) {
+    const res = page.waitForResponse((r) => r.url().endsWith('/api/auth/login'))
+    await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+    if ((await res).status() !== 429) break
+    await page.waitForTimeout(300 + Math.random() * 500)
   }
   await expect(page).not.toHaveURL(/entrar/)
 }

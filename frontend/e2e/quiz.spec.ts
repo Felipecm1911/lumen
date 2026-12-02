@@ -42,9 +42,10 @@ test('ranking respeita a privacidade', async ({ page }) => {
   await loginAs(page, 'aluno@lumen.test')
   await page.getByRole('link', { name: 'Ranking' }).first().click()
   await page.getByRole('tab', { name: 'Geral' }).click()
-  await expect(page.getByText('Bruno Souza (você)')).toBeVisible()
+  // exact: o painel da liga também mostra "Bruno Souza (você), na zona…"
+  await expect(page.getByText('Bruno Souza (você)', { exact: true })).toBeVisible()
   // Duda é anônima e Fernanda oculta nos dados demo
-  await expect(page.getByText('Estudante anônimo')).toBeVisible()
+  await expect(page.getByText('Estudante anônimo', { exact: true })).toBeVisible()
   await expect(page.getByText('Duda Martins')).toHaveCount(0)
   await expect(page.getByText('Fernanda Alves')).toHaveCount(0)
 })

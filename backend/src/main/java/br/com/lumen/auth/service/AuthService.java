@@ -73,8 +73,9 @@ public class AuthService {
                     "Muitas tentativas. Aguarde 15 minutos e tente de novo.");
         }
         Optional<AppUser> user = users.findByEmail(email);
-        boolean ok = passwordEncoder.matches(password, user.map(AppUser::getPasswordHash).orElse(dummyHash))
-                && user.get().isActive();
+        // compara sempre (mesmo sem conta) e só depois olha se a conta existe: tempo igual e nada de get() em vazio
+        boolean matches = passwordEncoder.matches(password, user.map(AppUser::getPasswordHash).orElse(dummyHash));
+        boolean ok = matches && user.isPresent() && user.get().isActive();
         attempts.save(new LoginAttempt(email, ip, ok));
         if (!ok) {
             throw new BusinessException(HttpStatus.UNAUTHORIZED, "E-mail ou senha incorretos.");

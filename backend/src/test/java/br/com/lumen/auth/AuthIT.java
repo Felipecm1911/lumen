@@ -49,6 +49,14 @@ class AuthIT extends IntegrationTest {
     }
 
     @Test
+    void contaInexistenteComASenhaDoHashFicticioDa401() throws Exception {
+        // antes dava 500 (get() em Optional vazio) e o 500 revelava que a conta não existe
+        mvc.perform(post("/api/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"%s\",\"password\":\"senha-que-nao-existe\"}".formatted(uniqueEmail())))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void loginESenhaErrada() throws Exception {
         String email = uniqueEmail();
         signup(email);
